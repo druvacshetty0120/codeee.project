@@ -1,0 +1,26 @@
+import requests
+
+OWNER = "druvacshetty0120"
+REPO = "codeee.project"
+BASE_URL = f"https://api.github.com/repos/{OWNER}/{REPO}"
+
+def get_repo_details():
+    # Fetch general repository metadata
+    repo_resp = requests.get(BASE_URL)
+    repo_resp.raise_for_status()
+    data = repo_resp.json()
+    
+    print(f"Repository: {data['full_name']}")
+    print(f"Visibility: {'Private' if data['private'] else 'Public'}")
+    print(f"Default Branch: {data['default_branch']}")
+    print(f"Stars: {data['stargazers_count']} | Forks: {data['forks_count']}\n")
+
+    # Fetch root directory contents
+    contents_resp = requests.get(f"{BASE_URL}/contents")
+    if contents_resp.status_code == 200:
+        print("Files in root:")
+        for item in contents_resp.json():
+            print(f" - {item['name']} ({item['type']})")
+
+if __name__ == "__main__":
+    get_repo_details()
